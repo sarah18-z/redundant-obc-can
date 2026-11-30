@@ -43,3 +43,25 @@
   pas d'erreur.
 - **Notions apprises :** super-boucle, horloge monotone, signal SIGINT et
   drapeau `sig_atomic_t`, ainsi que cibles, dependances et recettes Makefile.
+
+## 2026-11-30 - Etape 4 : basculement automatique
+
+- **Fait :** ajout des etats STARTUP, STANDBY et ACTIVE, de la priorite
+  deterministe d'OBC-A en cas de split-brain et du basculement d'OBC-B apres
+  le silence de son pair. La decision est isolee dans `next_state()` et
+  partagee par le programme et son test unitaire.
+- **Fichiers crees :** `src/failover_logic.h`,
+  `tests/test_failover_logic.c` et `tests/test_failover.sh`.
+- **Fichiers modifies :** `src/obc.c`, `Makefile` et `docs/JOURNAL.md`.
+- **Commandes :**
+  - `make`
+  - `make test`
+  - Terminal 1 : `candump vcan0`
+  - Terminal 2 : `./build/obc A`
+  - Terminal 3 : `./build/obc B`
+- **Resultat du test :** `make` compile sans avertissement. `make test` affiche
+  `TEST OK` pour le test de transitions, le test SocketCAN et le scenario
+  d'integration ; les codes retour sont 0. `bash -n tests/test_failover.sh` et
+  `git diff --check` reussissent.
+- **Notions apprises :** machine a etats, election deterministe, non-preemption,
+  split-brain et separation entre logique pure et effets d'entree/sortie.
