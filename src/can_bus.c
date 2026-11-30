@@ -103,7 +103,9 @@ int can_receive(int sock, struct can_frame *frame, int timeout_ms)
     pfd.events = POLLIN;
     poll_result = poll(&pfd, 1, timeout_ms);
     if (poll_result == -1) {
-        perror("poll");
+        if (errno != EINTR) {
+            perror("poll");
+        }
         return -1;
     }
     if (poll_result == 0) {
