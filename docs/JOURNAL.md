@@ -65,3 +65,37 @@
   `git diff --check` reussissent.
 - **Notions apprises :** machine a etats, election deterministe, non-preemption,
   split-brain et separation entre logique pure et effets d'entree/sortie.
+
+## 2026-12-01 - Etape 5 : EPS simule, telemetrie et commandes
+
+- **Fait :** ajout du codec little-endian pour les champs 16 bits et la
+  telemetrie EPS de 6 octets, du simulateur `eps_sim` et de la reception de
+  telemetrie/commande par les OBC. Seul l'OBC ACTIVE demande la telemetrie
+  toutes les `TM_REQUEST_PERIOD_MS` et peut envoyer `on` ou `off`; l'entree
+  clavier et le socket CAN sont surveilles ensemble par `poll()`.
+- **Modele EPS :** la tension part de 8400 mV et baisse de 1 mV a chaque
+  demande; le courant vaut 300 mA charge coupee et 900 mA charge allumee. La
+  temperature evolue progressivement vers 25,40 C charge coupee ou 30 C charge
+  allumee.
+- **Fichiers crees :** `src/codec.h`, `src/codec.c`, `src/eps_sim.c` et
+  `tests/test_codec.c`.
+- **Fichiers modifies :** `src/obc.c`, `Makefile` et `docs/JOURNAL.md`.
+- **Commandes :**
+  - `make all`
+  - `./build/test_codec`
+  - `make test`
+  - Terminal 1 : `candump vcan0`
+  - Terminal 2 : `./build/eps_sim`
+  - Terminal 3 : `./build/obc A`
+  - Terminal 4 : `./build/obc B`
+  - Dans le terminal de l'OBC actif, saisir `on` puis Entree; la telemetrie
+    doit indiquer 0,90 A. Apres Ctrl+C sur A, B devient ACTIVE et poursuit les
+    demandes et l'affichage.
+- **Resultat des validations :** `make all` compile sans avertissement et
+  `./build/test_codec` affiche `TEST OK : codec EPS`. `make test` valide le
+  test de basculement et le codec, puis s'arrete au test SocketCAN car
+  `vcan0` n'existe pas dans l'environnement; le scenario d'integration n'a
+  donc pas pu etre execute ici.
+- **Notions apprises :** reconstruire une valeur little-endian avec masques,
+  decalages et OR, representer les valeurs signees, faire un protocole
+  demande/reponse sur CAN et partager `poll()` entre plusieurs descripteurs.
