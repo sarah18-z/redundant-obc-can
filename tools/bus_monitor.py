@@ -120,11 +120,17 @@ def draw_dashboard(screen, state, now, red, green):
             (now - obc["last_seen"]) * 1000.0
         silent = age_ms is not None and age_ms > HEARTBEAT_TIMEOUT_MS
         age_text = "--" if age_ms is None else "{:.0f} ms".format(age_ms)
-        add_line(screen, row, 0,
-                 "{}  role: {:7s}  compteur: {:3s}  age: {:>7s}".format(
-                     name, obc["role"],
-                     "--" if obc["counter"] is None else str(obc["counter"]),
-                     age_text))
+        role_text = "dernier connu : {}".format(obc["role"]) if silent else \
+            "role: {}".format(obc["role"])
+        role_attribute = curses.A_DIM if silent else 0
+        add_line(screen, row, 0, "{}  ".format(name))
+        add_line(screen, row, len(name) + 2, role_text, role_attribute)
+        details_column = len(name) + 4 + len(role_text)
+        add_line(
+            screen, row, details_column,
+            "  compteur: {:3s}  age: {:>7s}".format(
+                "--" if obc["counter"] is None else str(obc["counter"]),
+                age_text))
         if silent:
             add_line(screen, row, 62, "SILENCIEUX", red)
 

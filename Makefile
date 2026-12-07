@@ -1,7 +1,7 @@
 CC ?= gcc
 CFLAGS ?= -std=c99 -Wall -Wextra -I src
 
-.PHONY: all test clean
+.PHONY: all unit test clean
 
 all: build/test_can_bus build/test_failover_logic build/test_codec \
 	build/obc build/eps_sim
@@ -25,6 +25,10 @@ build/obc: src/can_bus.c src/can_bus.h src/codec.c src/codec.h \
 build/eps_sim: src/can_bus.c src/can_bus.h src/codec.c src/codec.h \
 	src/protocol.h src/eps_sim.c | build
 	$(CC) $(CFLAGS) src/can_bus.c src/codec.c src/eps_sim.c -o $@
+
+unit: build/test_failover_logic build/test_codec
+	./build/test_failover_logic
+	./build/test_codec
 
 test: build/test_can_bus build/test_failover_logic build/test_codec \
 	build/obc build/eps_sim

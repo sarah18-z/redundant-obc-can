@@ -122,3 +122,20 @@
 - **Notions apprises :** SocketCAN utilise un socket `AF_CAN` brut lie a
   l'interface; `struct` decode les champs binaires avec leurs tailles,
   signes et ordre des octets; `curses` gere le tableau de bord en terminal.
+
+## 2026-12-07 - Etape 7 : presentation GitHub et integration continue
+
+- **Fait :** creation du README en anglais pour presenter l'architecture,
+  le protocole CAN, le failover, les instructions de demarrage, les tests et
+  les evolutions possibles. Ajout du schema et de la capture du moniteur.
+  Ajout de la cible `make unit` pour les tests sans interface CAN et d'un
+  workflow GitHub Actions qui compile et teste les unites a chaque push,
+  puis tente les tests SocketCAN si `vcan0` peut etre configure.
+- **Moniteur :** le role affiche pour un OBC silencieux est maintenant son
+  dernier role connu, en texte attenue, avec l'indication rouge `SILENCIEUX`.
+- **Fichiers crees :** `README.md` et `.github/workflows/ci.yml`.
+- **Fichiers modifies :** `Makefile`, `tools/bus_monitor.py` et
+  `docs/JOURNAL.md`.
+- **Notions apprises :** un README rend un depot comprehensible, Mermaid
+  permet d'integrer des diagrammes au Markdown, GitHub Actions execute des
+  workflows automatisees et la CI valide les changements a chaque push.
