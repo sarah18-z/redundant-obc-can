@@ -99,3 +99,26 @@
 - **Notions apprises :** reconstruire une valeur little-endian avec masques,
   decalages et OR, representer les valeurs signees, faire un protocole
   demande/reponse sur CAN et partager `poll()` entre plusieurs descripteurs.
+
+## 2026-12-01 - Etape 6 : moniteur de bus en Python
+
+- **Fait :** ajout de `tools/bus_monitor.py`, un moniteur SocketCAN en
+  reception seule avec tableau de bord curses rafraichi toutes les 200 ms.
+  Il affiche les roles, compteurs et ages des heartbeats, la telemetrie EPS,
+  l'etat de la charge, les evenements recents et les compteurs par ID. Les
+  OBC silencieux sont signales apres 500 ms; `--log fichier.csv` enregistre
+  les trames recues.
+- **Commandes et scenario :**
+  - Terminal 1 : `./tools/setup_vcan.sh`
+  - Terminal 2 : `./build/eps_sim`
+  - Terminal 3 : `./build/obc A`
+  - Terminal 4 : `./build/obc B`
+  - Terminal 5 : `python3 tools/bus_monitor.py` (ou ajouter `--log bus.csv`)
+  - Saisir `on` dans le terminal de l'OBC actif (OBC-A au demarrage) et
+    verifier la commande et la telemetrie dans le moniteur.
+  - Arreter OBC-A avec Ctrl+C; apres le timeout, observer OBC-A silencieux,
+    puis le basculement d'OBC-B en ACTIVE dans le moniteur.
+  - Appuyer sur `q` pour quitter proprement le moniteur.
+- **Notions apprises :** SocketCAN utilise un socket `AF_CAN` brut lie a
+  l'interface; `struct` decode les champs binaires avec leurs tailles,
+  signes et ordre des octets; `curses` gere le tableau de bord en terminal.
